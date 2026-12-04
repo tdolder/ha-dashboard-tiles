@@ -86,11 +86,14 @@ S['laundry-appliance-card'].fmt = { run: 'Bezig', katoen_eco: 'Katoen Eco 40-60'
     const f = 0.9 + 0.2 * Math.abs(Math.sin(d * 1.3));
     if (h >= 2 && h < 4) return -1800 * f; if (h >= 12 && h < 15) return -1500 * f;
     if (h >= 6.5 && h < 10) return 650 * f; if (h >= 17 && h < 23) return 700 * f; return 0; };
-  const series = (from, step) => { const o = {}; ids.forEach((id) => (o[id] = [])); o['sensor.electricity_price'] = [];
-    for (let t = Math.floor(from / step) * step; t < NOW - step + 1; t += step) { ids.forEach((id) => o[id].push({ start: t, end: t + step, mean: power(t + step / 2) })); o['sensor.electricity_price'].push({ start: t, end: t + step, mean: price(t + step / 2) }); }
+  // net: huis 400 W, zon rond het middaguur, plus wat de batterijen doen (+ = afname)
+  const sun = (t) => { const h = (((t - D) / H) % 24 + 24) % 24; return Math.max(0, 4200 * Math.exp(-((h - 13.5) ** 2) / 8) - 150); };
+  const grid = (t) => 400 - sun(t) - 2 * power(t);
+  const series = (from, step) => { const o = {}; ids.forEach((id) => (o[id] = [])); ['sensor.electricity_price', 'sensor.grid_power_consumed', 'sensor.grid_power_produced'].forEach((k) => (o[k] = []));
+    for (let t = Math.floor(from / step) * step; t < NOW - step + 1; t += step) { const m = t + step / 2, g = grid(m); ids.forEach((id) => o[id].push({ start: t, end: t + step, mean: power(m) })); o['sensor.electricity_price'].push({ start: t, end: t + step, mean: price(m) }); o['sensor.grid_power_consumed'].push({ start: t, end: t + step, mean: Math.max(0, g) }); o['sensor.grid_power_produced'].push({ start: t, end: t + step, mean: Math.max(0, -g) }); }
     return o; };
   const raw = Array.from({ length: 96 }, (_, i) => ({ start: new Date(D + i * 9e5).toISOString(), value: +price(D + i * 9e5 + 4.5e5).toFixed(4) }));
-  S['battery-savings-card'] = { st: { 'sensor.electricity_price': ['0.118', { unit_of_measurement: 'EUR/kWh' }], 'sensor.nordpool_prices': ['0.118', { raw_today: raw }], 'input_select.house_battery_strategy': 'Dynamic',
+  S['battery-savings-card'] = { st: { 'sensor.electricity_price': ['0.118', { unit_of_measurement: 'EUR/kWh' }], 'sensor.nordpool_prices': ['0.118', { raw_today: raw, additional_costs_current_hour: 0.136 }], 'input_select.house_battery_strategy': 'Dynamic',
       'sensor.battery_1_ac_power': ['-1650', { unit_of_measurement: 'W' }], 'sensor.battery_2_ac_power': ['-1650', { unit_of_measurement: 'W' }],
       'sensor.battery_1_lifetime_charging_energy': '1240.5', 'sensor.battery_2_lifetime_charging_energy': '1198.2', 'sensor.battery_1_lifetime_discharging_energy': '1021.3', 'sensor.battery_2_lifetime_discharging_energy': '985.9' },
     ws: (m) => m.type === 'history/history_during_period' ? { 'input_select.house_battery_strategy': [{ s: 'Self-consumption', lu: (D - 60 * 864e5) / 1000 }, { s: 'Charge PV', lu: (D - 9 * 864e5) / 1000 }, { s: 'Dynamic', lu: (D - 4 * 864e5) / 1000 }] } : series(+new Date(m.start_time), m.period === 'hour' ? H : 5 * M) };

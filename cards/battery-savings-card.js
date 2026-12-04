@@ -1,4 +1,4 @@
-/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE), voor een of alle strategieën. v1.1.0 */
+/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE), voor een of alle strategieën, met of zonder salderen. v1.2.0 */
 (() => {
   const OK = '34,160,107', CH = '46,184,114', DIS = '245,140,40', OFF = '100,116,139', BAD = '229,72,77';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -53,6 +53,7 @@ ha-card::before{content:"";position:absolute;inset:0;pointer-events:none;backgro
 .chart{position:relative;border-radius:12px;background:var(--chip);padding:8px 8px 4px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .chart .pl{fill:none;stroke:color-mix(in srgb,var(--primary-text-color) 55%,transparent);stroke-width:1.4;stroke-linejoin:round}
+.chart .pe{fill:none;stroke:color-mix(in srgb,var(--primary-text-color) 40%,transparent);stroke-width:1.2;stroke-dasharray:3 2}
 .chart .ch{fill:rgb(${CH})}
 .chart .dis{fill:rgb(${DIS})}
 .chart .ax{stroke:color-mix(in srgb,var(--secondary-text-color) 35%,transparent);stroke-width:1}
@@ -106,20 +107,20 @@ ha-card[data-act="idle"] .arr{opacity:.35}
   // en een ontladen kWh kost de laadprijs gedeeld door de RTE. Telt alleen ontladen terwijl de strategie klopt.
   function settle(slots, rte, stratAt, include, from, to = Infinity) {
     const stock = [];
-    const res = { dis: 0, val: 0, cost: 0, loss: 0, ch: 0, chCost: 0, by: {} };
+    const res = { dis: 0, val: 0, cost: 0, loss: 0, ch: 0, chCost: 0, chSun: 0, disExp: 0, by: {} };
     let avgP = 0, avgN = 0;
-    slots.forEach((s) => { if (s.kwh < 0) { avgP += -s.kwh * s.p; avgN += -s.kwh; } });
+    slots.forEach((s) => { if (s.kwh < 0) { avgP += -s.kwh * s.cp; avgN += -s.kwh; } });
     const fallback = avgN ? avgP / avgN : 0;
     for (const s of slots) {
       if (s.kwh < 0) {
-        stock.push({ e: -s.kwh * rte, p: s.p / rte });
-        if (s.t >= from && s.t < to && include(stratAt(s.t))) { res.ch += -s.kwh; res.chCost += -s.kwh * s.p; }
+        stock.push({ e: -s.kwh * rte, p: s.cp / rte });
+        if (s.t >= from && s.t < to && include(stratAt(s.t))) { res.ch += -s.kwh; res.chCost += -s.kwh * s.cp; res.chSun += s.sun || 0; }
       } else if (s.kwh > 0) {
         let need = s.kwh, cost = 0;
         while (need > 1e-9 && stock.length) { const b = stock[0], u = Math.min(b.e, need); cost += u * b.p; b.e -= u; need -= u; if (b.e <= 1e-9) stock.shift(); }
         if (need > 1e-9) cost += need * fallback / rte;
         const st = stratAt(s.t);
-        if (s.t >= from && s.t < to && include(st)) { res.dis += s.kwh; res.val += s.kwh * s.p; res.cost += cost; res.loss += cost * (1 - rte); res.by[st] = (res.by[st] || 0) + s.kwh * s.p - cost; }
+        if (s.t >= from && s.t < to && include(st)) { res.dis += s.kwh; res.val += s.kwh * s.dp; res.cost += cost; res.loss += cost * (1 - rte); res.disExp += s.exp || 0; res.by[st] = (res.by[st] || 0) + s.kwh * s.dp - cost; }
       }
     }
     res.save = res.val - res.cost;
@@ -150,6 +151,30 @@ ha-card[data-act="idle"] .arr{opacity:.35}
 
     _info(id) { if (id && this._hass.states[id]) this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: id } })); }
 
+    // terugleverprijs: eigen sensor, of de beursprijs zonder btw teruggerekend uit de inkoopprijs
+    _exportFrom(pi) {
+      const c = this._config, h = this._hass;
+      if (!this._net()) return pi;
+      const ps = h && h.states[c.prices || c.price];
+      const fixed = typeof c.fixed_costs === 'number' ? c.fixed_costs : ps && isFinite(ps.attributes.additional_costs_current_hour) ? ps.attributes.additional_costs_current_hour : 0;
+      return (pi - fixed) / (1 + (c.vat == null ? 0.21 : c.vat)) + (c.export_offset || 0);
+    }
+
+    _net() { const c = this._config; return !!(c.grid || (c.grid_import && c.grid_export)) && c.net_metering !== true; }
+
+    // Wat de batterij in dit tijdvak kost of oplevert: netkosten zonder batterij min netkosten met batterij.
+    // Afname kost de inkoopprijs, teruglevering levert de terugleverprijs op.
+    _value(kwh, g, pi, pe) {
+      const o = { kwh, cp: pi, dp: pi, sun: 0, exp: 0 };
+      if (!this._net() || g == null || !kwh) return o;
+      const cost = (x) => (x > 0 ? x * pi : x * pe);
+      const g0 = g + kwh; // net zonder batterij (laden: minder afname, ontladen: meer afname)
+      const d = cost(g0) - cost(g);
+      if (kwh < 0) { o.cp = -d / -kwh; o.sun = Math.min(-kwh, Math.max(0, -g0)); }
+      else { o.dp = d / kwh; o.exp = Math.min(kwh, Math.max(0, -g)); }
+      return o;
+    }
+
     _all() { const v = String(this._config.strategy_value || '').toLowerCase(); return !this._config.strategy || v === 'all' || v === 'alle'; }
 
     _sname(s) { return (this._config.strategy_names || {})[s] || SNAME[s] || s || 'Onbekend'; }
@@ -169,8 +194,8 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       const today = startOfDay(now), d = new Date(today), dow = (d.getDay() + 6) % 7;
       const week = today - dow * DAY, month = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
       const longFrom = Math.min(week, month) - 3 * DAY, shortFrom = today - 2 * DAY;
-      const ids = [...c.batteries, c.price];
-      const stats = (from, period) => h.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(), statistic_ids: ids, period, types: ['mean'], units: {} });
+      const ids = [...c.batteries, c.price, ...[c.grid, c.grid_import, c.grid_export, c.export_price].filter(Boolean)];
+      const stats = (from, period) => h.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(), statistic_ids: ids, period, types: ['mean'], units: { power: 'W' } });
       const hist = c.strategy ? h.callWS({ type: 'history/history_during_period', start_time: new Date(longFrom).toISOString(), entity_ids: [c.strategy], minimal_response: true, no_attributes: true, significant_changes_only: false }) : Promise.resolve({});
       const [short, long, sh] = await Promise.all([stats(shortFrom, '5minute'), stats(longFrom, 'hour'), hist]);
       // strategie-wissels op een tijdlijn
@@ -182,9 +207,21 @@ ha-card[data-act="idle"] .arr{opacity:.35}
         const pmap = new Map(((res && res[c.price]) || []).map((r) => [+new Date(r.start), r.mean]));
         const bmap = new Map();
         c.batteries.forEach((id) => ((res && res[id]) || []).forEach((r) => { const t = +new Date(r.start); if (Math.abs(r.mean) >= thr) bmap.set(t, (bmap.get(t) || 0) + r.mean * sign); }));
-        let lastP = null;
+        // net: een sensor met + afname / - teruglevering, of losse sensoren voor afname en teruglevering
+        const gmap = new Map();
+        const addG = (id, f) => ((res && id && res[id]) || []).forEach((r) => { const t = +new Date(r.start); gmap.set(t, (gmap.get(t) || 0) + r.mean * f); });
+        if (c.grid) addG(c.grid, c.grid_import_positive === false ? -1 : 1); else { addG(c.grid_import, 1); addG(c.grid_export, -1); }
+        const emap = new Map(((res && c.export_price && res[c.export_price]) || []).map((r) => [+new Date(r.start), r.mean]));
+        let lastP = null, lastE = null;
         // positief vermogen = ontladen = positieve kWh, negatief = laden
-        return [...new Set([...bmap.keys(), ...pmap.keys()])].sort((a, b) => a - b).map((t) => { const p = pmap.has(t) ? pmap.get(t) : lastP; lastP = p; return { t, p: p == null ? 0 : p, kwh: (bmap.get(t) || 0) / 1000 * hours }; });
+        return [...new Set([...bmap.keys(), ...pmap.keys()])].sort((a, b) => a - b).map((t) => {
+          const p = pmap.has(t) ? pmap.get(t) : lastP; lastP = p;
+          const pi = p == null ? 0 : p;
+          const pe0 = emap.has(t) ? emap.get(t) : c.export_price ? lastE : this._exportFrom(pi); lastE = pe0;
+          const pe = pe0 == null ? this._exportFrom(pi) : pe0;
+          const kwh = (bmap.get(t) || 0) / 1000 * hours;
+          return { t, p: pi, ...this._value(kwh, gmap.has(t) ? gmap.get(t) / 1000 * hours : null, pi, pe) };
+        });
       };
       const fine = toSlots(short, 1 / 12), coarse = toSlots(long, 1);
       const rte = this._rte().v;
@@ -224,7 +261,7 @@ ha-card[data-act="idle"] .arr{opacity:.35}
     </div>
   </div>
   <div class="lbl"><span>Vandaag</span><span class="pnow"></span></div>
-  <div class="chart"><svg viewBox="0 0 300 104"></svg><div class="leg"><span><i style="background:rgb(${CH})"></i>laden</span><span><i style="background:rgb(${DIS})"></i>ontladen</span><span><i style="background:color-mix(in srgb,var(--primary-text-color) 55%,transparent);height:2px;vertical-align:3px"></i>prijs</span></div></div>
+  <div class="chart"><svg viewBox="0 0 300 104"></svg><div class="leg"><span><i style="background:rgb(${CH})"></i>laden</span><span><i style="background:rgb(${DIS})"></i>ontladen</span><span><i style="background:color-mix(in srgb,var(--primary-text-color) 55%,transparent);height:2px;vertical-align:3px"></i>inkoop</span><span class="lege"><i style="background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--primary-text-color) 40%,transparent) 0 3px,transparent 3px 5px);height:2px;vertical-align:3px"></i>teruglevering</span></div></div>
   <div class="calc"></div>
   <div class="per"></div>
   <div class="strat" hidden></div>
@@ -243,16 +280,18 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       let prices = raw.map((r) => ({ t: +new Date(r.start || r.startsAt), p: r.value != null ? r.value : r.total })).filter((r) => isFinite(r.t) && r.p != null);
       if (!prices.length) { const m = new Map(); d.slots.forEach((s) => { const q = Math.floor((s.t - d.today) / 9e5); if (!m.has(q)) m.set(q, s.p); }); prices = [...m].map(([q, p]) => ({ t: d.today + q * 9e5, p })); }
       const x = (t) => ((t - d.today) / DAY) * W;
-      const pv = prices.map((r) => r.p), pmin = Math.min(...pv), pmax = Math.max(...pv, pmin + .01);
+      const net = this._net(), pv = prices.map((r) => r.p).concat(net ? prices.map((r) => this._exportFrom(r.p)) : []), pmin = Math.min(...pv), pmax = Math.max(...pv, pmin + .01);
       const py = (p) => top + (1 - (p - pmin) / ((pmax - pmin) || 1)) * (mid - top - 4);
       const q = new Map(); d.slots.forEach((s) => { const k = Math.floor((s.t - d.today) / 9e5); q.set(k, (q.get(k) || 0) + s.kwh); });
       const vmax = Math.max(.2, ...[...q.values()].map(Math.abs));
       const bars = [...q].map(([k, v]) => { const bh = Math.abs(v) / vmax * 24, bx = k * W / 96; return v > 0 ? `<rect class="dis" x="${(bx + .3).toFixed(1)}" y="${(mid - bh).toFixed(1)}" width="2.5" height="${bh.toFixed(1)}" rx=".8"/>` : `<rect class="ch" x="${(bx + .3).toFixed(1)}" y="${mid}" width="2.5" height="${bh.toFixed(1)}" rx=".8"/>`; }).join('');
       const line = prices.length ? 'M' + prices.map((r, i) => `${x(r.t).toFixed(1)} ${py(r.p).toFixed(1)}H${(x(r.t) + W / 96).toFixed(1)}`).join('L') : '';
+      const eline = net && prices.length ? 'M' + prices.map((r) => `${x(r.t).toFixed(1)} ${py(this._exportFrom(r.p)).toFixed(1)}H${(x(r.t) + W / 96).toFixed(1)}`).join('L') : '';
       const nx = x(Date.now());
       const ticks = [0, 6, 12, 18, 24].map((hh) => `<text x="${hh * W / 24}" y="${H - 1}" text-anchor="${hh === 0 ? 'start' : hh === 24 ? 'end' : 'middle'}">${String(hh).padStart(2, '0')}:00</text>`).join('');
       const fmt = (p) => '€ ' + p.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      this._el.svg.innerHTML = `<line class="ax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${bars}<path class="pl" d="${line}"/><line class="now" x1="${nx}" x2="${nx}" y1="${top}" y2="${bot}"/><text x="2" y="${top + 4}">${fmt(pmin)} – ${fmt(pmax)}</text>${ticks}`;
+      this.shadowRoot.querySelector('.lege').hidden = !net;
+      this._el.svg.innerHTML = `<line class="ax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${bars}<path class="pl" d="${line}"/>${eline ? `<path class="pe" d="${eline}"/>` : ''}<line class="now" x1="${nx}" x2="${nx}" y1="${top}" y2="${bot}"/><text x="2" y="${top + 4}">${fmt(pmin)} – ${fmt(pmax)}</text>${ticks}`;
     }
 
     _render() {
@@ -281,7 +320,8 @@ ha-card[data-act="idle"] .arr{opacity:.35}
 <div class="row"><span class="k">Ontladen <b>${kwh(day.dis)} kWh</b> × ${pr(disP)}</span><span class="v">${eur(day.val)}</span></div>
 <div class="row"><span class="k">Geladen <b>${kwh(need)} kWh</b> × ${pr(chP)}</span><span class="v">${eur(-day.cost)}</span></div>
 <div class="row tot"><span class="k">Besparing</span><span class="v">${eur(day.save)}</span></div>
-<div class="row loss"><span class="k">waarvan verlies door RTE ${Math.round(rte.v * 100)}%${rte.measured ? ' (gemeten)' : ''}</span><span class="v">${eur(-day.loss)}</span></div>`;
+<div class="row loss"><span class="k">waarvan verlies door RTE ${Math.round(rte.v * 100)}%${rte.measured ? ' (gemeten)' : ''}</span><span class="v">${eur(-day.loss)}</span></div>
+${this._net() && day.ch > 0.05 ? `<div class="row loss"><span class="k">vandaag geladen: ${kwh(day.ch - day.chSun)} kWh net${day.chSun > 0.05 ? ` + ${kwh(day.chSun)} kWh zon` : ''}</span><span class="v"></span></div>` : ''}${this._net() && day.disExp > 0.2 ? `<div class="row loss"><span class="k">uit de batterij teruggeleverd tegen beursprijs</span><span class="v">${kwh(day.disExp)} kWh</span></div>` : ''}`;
       const pc = (k, r, s) => `<div class="pc"><div class="pk">${k}</div><div class="pv">${eur(r.save)}</div><div class="ps">${s || (r.dis > 0.05 ? kwh(r.dis) + ' kWh ontladen' : 'niets ontladen')}</div></div>`;
       e.per.innerHTML = pc('Gisteren', d.yday) + pc('Deze week', d.week) + pc('Deze maand', d.month);
       // verdeling per strategie (deze maand)
@@ -291,7 +331,8 @@ ha-card[data-act="idle"] .arr{opacity:.35}
         const pos = by.reduce((a, [, v]) => a + Math.max(0, v), 0) || 1;
         e.strat.innerHTML = `<div class="sh">Deze maand per strategie</div><div class="sbar">${by.filter(([, v]) => v > 0).map(([k, v], i) => `<i style="flex:${v / pos};background:rgb(${SCOL[i % SCOL.length]})"></i>`).join('')}</div><div class="slist">${by.map(([k, v], i) => `<span><i style="background:rgb(${v > 0 ? SCOL[i % SCOL.length] : BAD})"></i>${this._sname(k)} <b>${eur(v)}</b></span>`).join('')}</div>`;
       }
-      e.note.textContent = all ? 'Alle strategieën · laadprijs ÷ RTE' : `Alleen gerekend als de strategie ${c.strategy_label.toLowerCase()} is · laadprijs ÷ RTE`;
+      const nm = this._net() ? 'zonder salderen' : 'met salderen';
+      e.note.textContent = (all ? `Alle strategieën · ${nm}` : `Alleen strategie ${c.strategy_label.toLowerCase()} · ${nm}`) + ' · laadprijs ÷ RTE';
       this._chart(d);
     }
   }

@@ -8,6 +8,13 @@ prices: sensor.nordpool_prices   # optioneel: prijzen per kwartier voor de grafi
 strategy: input_select.house_battery_strategy   # optioneel
 strategy_value: all              # alle strategieën, of bv. Dynamic voor alleen die
 # strategy_label: Dynamisch      # naam in de tegel bij één strategie
+# zonder salderen: netmeter per moment (+ afname / - teruglevering), of twee losse sensoren
+grid_import: sensor.grid_power_consumed
+grid_export: sensor.grid_power_produced
+# export_price: sensor.feed_in_price  # eigen terugleverprijs; anders (inkoop - vaste opslag) / (1 + btw)
+vat: 0.21
+# fixed_costs: 0.136             # energiebelasting + opslag incl. btw; standaard uit additional_costs_current_hour
+# net_metering: true             # rekenen met salderen (alles tegen de inkoopprijs)
 rte: auto                        # of een vast getal, bv. 0.85
 lifetime_charge:
   - sensor.battery_1_lifetime_charging_energy
