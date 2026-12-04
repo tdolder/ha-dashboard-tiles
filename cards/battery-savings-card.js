@@ -1,4 +1,4 @@
-/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE), voor een of alle strategieën, met of zonder salderen. v1.2.0 */
+/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE), voor een of alle strategieën, met of zonder salderen. v1.3.0 */
 (() => {
   const OK = '34,160,107', CH = '46,184,114', DIS = '245,140,40', OFF = '100,116,139', BAD = '229,72,77';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -16,18 +16,17 @@
 <svg viewBox="0 0 120 112" aria-hidden="true">
   <defs>
     <linearGradient id="bs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#dde1e5"/></linearGradient>
-    <linearGradient id="bs-coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a92a"/></linearGradient>
     <clipPath id="bs-clip"><rect x="30" y="34" width="40" height="58" rx="5"/></clipPath>
   </defs>
   <ellipse cx="54" cy="104" rx="40" ry="4" fill="#000" opacity=".1"/>
   <rect x="42" y="20" width="16" height="8" rx="2.5" fill="#aeb4bd"/>
   <rect x="24" y="26" width="52" height="74" rx="10" fill="url(#bs-body)" stroke="#c6cbd2"/>
   <rect x="30" y="34" width="40" height="58" rx="5" fill="#1d2127"/>
-  <g clip-path="url(#bs-clip)"><rect class="lvl" x="30" y="56" width="40" height="36"/><path class="wave" d="M30 56q5-3 10 0t10 0 10 0 10 0v4H30z"/></g>
-  <path class="bolt" d="M52 44l-9 16h7l-3 12 10-17h-7z"/>
+  <g clip-path="url(#bs-clip)"><g class="fill"><rect class="lvl" x="30" y="0" width="40" height="60"/><path class="wave" d="M30 0q5-3 10 0t10 0 10 0 10 0v4H30z"/></g></g>
+  <path class="bolt" d="M52 41l-7 12.5h5.5l-2.3 9.5 7.8-13.3h-5.5z"/>
+  <text class="socv" x="50" y="78" text-anchor="middle"></text>
   <g class="arr in"><path d="M8 40v26"/><path d="M3 60l5 7 5-7"/></g>
   <g class="arr out"><path d="M92 66V40"/><path d="M87 46l5-7 5 7"/></g>
-  <g class="coin"><circle cx="98" cy="22" r="13" fill="url(#bs-coin)" stroke="#c98d12" stroke-width="1.2"/><circle cx="98" cy="22" r="9.5" fill="none" stroke="#c98d12" stroke-opacity=".5"/><path d="M102.2 18.2A5 5 0 0 0 93.5 22A5 5 0 0 0 102.2 25.8M91.5 20.7h7M91.5 23.3h7" fill="none" stroke="#8a5d00" stroke-width="1.7" stroke-linecap="round"/></g>
 </svg>`;
 
   const CSS = `
@@ -86,7 +85,9 @@ ha-card::before{content:"";position:absolute;inset:0;pointer-events:none;backgro
 .slist b{font-weight:600;color:var(--primary-text-color)}
 .note{font-size:11px;color:var(--secondary-text-color);text-align:center;margin-top:-2px}
 /* afbeelding */
-.lvl{fill:rgb(${OK});opacity:.85}
+.fill{transition:transform .8s ease}
+.lvl{fill:rgb(var(--lc,${OK}));opacity:.85;transition:fill .6s}
+.socv{font-size:11px;font-weight:700;fill:#fff;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
 .wave{fill:#fff;opacity:.25}
 .bolt{fill:#fff;opacity:.9}
 .arr{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -95,12 +96,10 @@ ha-card::before{content:"";position:absolute;inset:0;pointer-events:none;backgro
 ha-card[data-act="ch"] .arr.in{animation:bs-dn 1.4s ease-in-out infinite}
 ha-card[data-act="dis"] .arr.out{animation:bs-up 1.4s ease-in-out infinite}
 ha-card[data-act="idle"] .arr{opacity:.35}
-.coin{transform-box:fill-box;transform-origin:50% 50%;animation:bs-coin 4s ease-in-out infinite}
 @keyframes bs-dn{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(3px);opacity:1}}
 @keyframes bs-up{0%,100%{transform:translateY(3px);opacity:.5}50%{transform:translateY(-3px);opacity:1}}
-@keyframes bs-coin{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @container (max-width:350px){.big{font-size:26px}.dot{display:none}.pc .pv{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.arr,.coin{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.arr{animation:none!important}}
 `;
 
   // Rekent de besparing uit met een voorraad (FIFO): elke geladen kWh komt met zijn prijs in de batterij,
@@ -268,7 +267,7 @@ ha-card[data-act="idle"] .arr{opacity:.35}
   <div class="note"></div>
 </ha-card>`;
       const $ = (s) => this.shadowRoot.querySelector(s);
-      this._el = { card: $('ha-card'), name: $('.name'), pt: $('.pt'), big: $('.big'), sub: $('.sub'), pnow: $('.pnow'), svg: $('.chart svg'), calc: $('.calc'), per: $('.per'), strat: $('.strat'), note: $('.note') };
+      this._el = { fill: $('.fill'), socv: $('.socv'), card: $('ha-card'), name: $('.name'), pt: $('.pt'), big: $('.big'), sub: $('.sub'), pnow: $('.pnow'), svg: $('.chart svg'), calc: $('.calc'), per: $('.per'), strat: $('.strat'), note: $('.note') };
       $('.top').addEventListener('click', () => this._info(this._config.strategy || this._config.price));
       $('.chart').addEventListener('click', () => this._info(this._config.price));
       this._built = true;
@@ -303,6 +302,13 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       e.name.textContent = c.name;
       const rte = this._rte();
       const now = num(h.states[c.price]);
+      // laadtoestand: gemiddelde van de batterijen, gewogen naar capaciteit
+      const socs = (c.soc || []).map((id, i) => [num(h.states[id]), num(h.states[(c.capacity || [])[i]]) || 1]).filter(([v]) => v != null);
+      const wsum = socs.reduce((a, [, w]) => a + w, 0), soc = socs.length ? socs.reduce((a, [v, w]) => a + v * w, 0) / wsum : null;
+      const sr = soc == null ? null : Math.round(soc), lvl = sr == null ? 40 : clamp(soc, 0, 100);
+      e.fill.style.transform = `translateY(${(34 + 58 * (1 - lvl / 100)).toFixed(1)}px)`;
+      e.card.style.setProperty('--lc', sr == null ? OK : sr < 15 ? BAD : sr < 30 ? '245,166,35' : OK);
+      e.socv.textContent = sr == null ? '' : `${sr}%`;
       // alleen opnieuw tekenen als er iets veranderd is
       const key = [d && d.t, so && so.state, now, e.card.dataset.act, rte.v.toFixed(3), this._err].join('|');
       if (key === this._key) return;

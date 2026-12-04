@@ -25,7 +25,7 @@ Wil je maar één tegel? Gebruik dan het losse bestand uit [`cards/`](cards/) op
 
 | Tegel | Type | Wat hij doet | Versie |
 |---|---|---|---|
-| **Batterijbesparing** | `custom:battery-savings-card` | Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt alle strategieën mee met een verdeling per strategie, of alleen één strategie (bv. Home Battery Control "Dynamic"). Zonder salderen (stel `grid` of `grid_import` + `grid_export` in): laden met zonnestroom kost de gemiste teruglevering, ontladen naar het net levert de terugleverprijs op. De terugleverprijs is een eigen sensor, of de beursprijs zonder btw, teruggerekend uit de inkoopprijs. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers. | 1.2.0 |
+| **Batterijbesparing** | `custom:battery-savings-card` | Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt alle strategieën mee met een verdeling per strategie, of alleen één strategie (bv. Home Battery Control "Dynamic"). Zonder salderen (stel `grid` of `grid_import` + `grid_export` in): laden met zonnestroom kost de gemiste teruglevering, ontladen naar het net levert de terugleverprijs op. De terugleverprijs is een eigen sensor, of de beursprijs zonder btw, teruggerekend uit de inkoopprijs. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers. | 1.3.0 |
 | **Energie** | `custom:energy-flow-card` | Zon, net, huis, thuisbatterijen en auto in een doorsnede van het huis met bewegende stroom. | 1.1.3 |
 | **Stroomprijs** | `custom:power-price-card` | Dynamische stroomprijs per kwartier met goedkoopste en duurste momenten, kosten van vandaag en de maand, optioneel met de sturing van Home Battery Control. | 1.4.3 |
 | **Zonnepanelen** | `custom:solar-forecast-card` | Opbrengst per dakhelft naast de Solcast-voorspelling, met piek, maand, jaar en totaal. | 1.0.1 |
@@ -85,6 +85,12 @@ grid_export: sensor.grid_power_produced
 vat: 0.21
 # fixed_costs: 0.136             # energiebelasting + opslag incl. btw; standaard uit additional_costs_current_hour
 # net_metering: true             # rekenen met salderen (alles tegen de inkoopprijs)
+soc:                             # optioneel: laadtoestand in de afbeelding (gewogen naar capaciteit)
+  - sensor.battery_1_state_of_charge
+  - sensor.battery_2_state_of_charge
+capacity:
+  - sensor.battery_1_total_energy
+  - sensor.battery_2_total_energy
 rte: auto                        # of een vast getal, bv. 0.85
 lifetime_charge:
   - sensor.battery_1_lifetime_charging_energy

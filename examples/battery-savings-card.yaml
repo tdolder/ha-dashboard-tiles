@@ -15,6 +15,12 @@ grid_export: sensor.grid_power_produced
 vat: 0.21
 # fixed_costs: 0.136             # energiebelasting + opslag incl. btw; standaard uit additional_costs_current_hour
 # net_metering: true             # rekenen met salderen (alles tegen de inkoopprijs)
+soc:                             # optioneel: laadtoestand in de afbeelding (gewogen naar capaciteit)
+  - sensor.battery_1_state_of_charge
+  - sensor.battery_2_state_of_charge
+capacity:
+  - sensor.battery_1_total_energy
+  - sensor.battery_2_total_energy
 rte: auto                        # of een vast getal, bv. 0.85
 lifetime_charge:
   - sensor.battery_1_lifetime_charging_energy
