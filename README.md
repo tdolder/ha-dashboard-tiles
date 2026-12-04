@@ -1,8 +1,8 @@
 # HA Dashboard Tiles
 
-Een set van 26 zelfgemaakte, geanimeerde dashboardtegels voor [Home Assistant](https://www.home-assistant.io/), allemaal in dezelfde stijl. Geschreven in gewoon JavaScript (web components, geen build-stap en geen afhankelijkheden), met een Nederlandse interface, licht en donker thema, en geschikt voor het sections-dashboard.
+Een set van 27 zelfgemaakte, geanimeerde dashboardtegels voor [Home Assistant](https://www.home-assistant.io/), allemaal in dezelfde stijl. Geschreven in gewoon JavaScript (web components, geen build-stap en geen afhankelijkheden), met een Nederlandse interface, licht en donker thema, en geschikt voor het sections-dashboard.
 
-*English: a set of 26 animated, dependency-free custom Lovelace cards in one consistent style. The UI text is Dutch; the cards work with any language setting. Each card is configured in YAML, see the examples below.*
+*English: a set of 27 animated, dependency-free custom Lovelace cards in one consistent style. The UI text is Dutch; the cards work with any language setting. Each card is configured in YAML, see the examples below.*
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp"><img src="docs/overview.webp" alt="Een greep uit de tegels"></picture>
 
@@ -25,6 +25,7 @@ Wil je maar één tegel? Gebruik dan het losse bestand uit [`cards/`](cards/) op
 
 | Tegel | Type | Wat hij doet | Versie |
 |---|---|---|---|
+| **Batterijbesparing** | `custom:battery-savings-card` | Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt optioneel alleen mee als een bepaalde strategie (bv. Home Battery Control "Dynamic") actief is. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers. | 1.0.0 |
 | **Energie** | `custom:energy-flow-card` | Zon, net, huis, thuisbatterijen en auto in een doorsnede van het huis met bewegende stroom. | 1.1.3 |
 | **Stroomprijs** | `custom:power-price-card` | Dynamische stroomprijs per kwartier met goedkoopste en duurste momenten, kosten van vandaag en de maand, optioneel met de sturing van Home Battery Control. | 1.4.3 |
 | **Zonnepanelen** | `custom:solar-forecast-card` | Opbrengst per dakhelft naast de Solcast-voorspelling, met piek, maand, jaar en totaal. | 1.0.1 |
@@ -59,6 +60,33 @@ Alle tegels worden in YAML ingesteld (kaart toevoegen → *Handmatig*). De entit
 Een paar tegels zijn gemaakt rond een specifieke integratie en gaan uit van de Nederlandse entity-namen die die integratie aanmaakt (bijvoorbeeld de Volvo-, Wallbox-, IthoWiFi- en Creality-integratie). Met de optie `entities:` kun je bij die tegels elke entiteit los opgeven.
 
 ### Energie
+
+#### Batterijbesparing · `custom:battery-savings-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/battery-savings-card-dark.webp"><img src="docs/screenshots/battery-savings-card.webp" width="380" alt="Batterijbesparing"></picture>
+
+Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt optioneel alleen mee als een bepaalde strategie (bv. Home Battery Control "Dynamic") actief is. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers.
+
+```yaml
+type: custom:battery-savings-card
+name: Batterijbesparing
+batteries:                       # vermogen per batterij, + = ontladen
+  - sensor.battery_1_ac_power
+  - sensor.battery_2_ac_power
+price: sensor.electricity_price  # prijs per kWh met statistieken (state_class measurement)
+prices: sensor.nordpool_prices   # optioneel: prijzen per kwartier voor de grafiek (raw_today)
+strategy: input_select.house_battery_strategy   # optioneel
+strategy_value: Dynamic
+strategy_label: Dynamisch
+rte: auto                        # of een vast getal, bv. 0.85
+lifetime_charge:
+  - sensor.battery_1_lifetime_charging_energy
+  - sensor.battery_2_lifetime_charging_energy
+lifetime_discharge:
+  - sensor.battery_1_lifetime_discharging_energy
+  - sensor.battery_2_lifetime_discharging_energy
+# discharge_positive: false      # als je sensor laden positief meldt
+```
 
 #### Energie · `custom:energy-flow-card`
 

@@ -77,5 +77,23 @@ S['ha-beheer-card'] = { cfg: { name: 'Beheer HA', node_entity: 'sensor.ha_runnin
     'update.home_assistant_core_update': ['off', { installed_version: '2026.6.2', latest_version: '2026.6.2' }], 'update.home_assistant_operating_system_update': ['off', { installed_version: '17.3', latest_version: '17.3' }] } };
 S['energy-flow-card'].cfg = { ...window.CFG['energy-flow-card'], batteries: [{ ...window.CFG['energy-flow-card'].batteries[0], charged: 'sensor.battery_1_charged_today' }] };
 S['laundry-appliance-card'].fmt = { run: 'Bezig', katoen_eco: 'Katoen Eco 40-60', closed: 'Dicht' };
+// batterijbesparing: nagebootste laad- en ontlaaddag met zomerprijzen
+(() => {
+  const ids = ['sensor.battery_1_ac_power', 'sensor.battery_2_ac_power'];
+  const price = (t) => { const h = (((t - D) / H) % 24 + 24) % 24; return 0.27 - 0.1 * Math.exp(-((h - 3) ** 2) / 3) + 0.1 * Math.exp(-((h - 8) ** 2) / 3) + 0.15 * Math.exp(-((h - 19.5) ** 2) / 4) - 0.2 * Math.exp(-((h - 13.5) ** 2) / 5); };
+  // vermogen per batterij (W, + = ontladen): 's nachts en rond het middaguur laden, ochtend- en avondpiek ontladen
+  const power = (t) => { const h = ((t - D) / H + 48) % 24, d = Math.floor((t - D) / 864e5);
+    const f = 0.9 + 0.2 * Math.abs(Math.sin(d * 1.3));
+    if (h >= 2 && h < 4) return -1800 * f; if (h >= 12 && h < 15) return -1500 * f;
+    if (h >= 6.5 && h < 10) return 650 * f; if (h >= 17 && h < 23) return 700 * f; return 0; };
+  const series = (from, step) => { const o = {}; ids.forEach((id) => (o[id] = [])); o['sensor.electricity_price'] = [];
+    for (let t = Math.floor(from / step) * step; t < NOW - step + 1; t += step) { ids.forEach((id) => o[id].push({ start: t, end: t + step, mean: power(t + step / 2) })); o['sensor.electricity_price'].push({ start: t, end: t + step, mean: price(t + step / 2) }); }
+    return o; };
+  const raw = Array.from({ length: 96 }, (_, i) => ({ start: new Date(D + i * 9e5).toISOString(), value: +price(D + i * 9e5 + 4.5e5).toFixed(4) }));
+  S['battery-savings-card'] = { st: { 'sensor.electricity_price': ['0.118', { unit_of_measurement: 'EUR/kWh' }], 'sensor.nordpool_prices': ['0.118', { raw_today: raw }], 'input_select.house_battery_strategy': 'Dynamic',
+      'sensor.battery_1_ac_power': ['-1650', { unit_of_measurement: 'W' }], 'sensor.battery_2_ac_power': ['-1650', { unit_of_measurement: 'W' }],
+      'sensor.battery_1_lifetime_charging_energy': '1240.5', 'sensor.battery_2_lifetime_charging_energy': '1198.2', 'sensor.battery_1_lifetime_discharging_energy': '1021.3', 'sensor.battery_2_lifetime_discharging_energy': '985.9' },
+    ws: (m) => m.type === 'history/history_during_period' ? { 'input_select.house_battery_strategy': [{ s: 'Dynamic', lu: (D - 60 * 864e5) / 1000 }] } : series(+new Date(m.start_time), m.period === 'hour' ? H : 5 * M) };
+})();
 window.SCENES = S;
 })();

@@ -1,0 +1,18 @@
+type: custom:battery-savings-card
+name: Batterijbesparing
+batteries:                       # vermogen per batterij, + = ontladen
+  - sensor.battery_1_ac_power
+  - sensor.battery_2_ac_power
+price: sensor.electricity_price  # prijs per kWh met statistieken (state_class measurement)
+prices: sensor.nordpool_prices   # optioneel: prijzen per kwartier voor de grafiek (raw_today)
+strategy: input_select.house_battery_strategy   # optioneel
+strategy_value: Dynamic
+strategy_label: Dynamisch
+rte: auto                        # of een vast getal, bv. 0.85
+lifetime_charge:
+  - sensor.battery_1_lifetime_charging_energy
+  - sensor.battery_2_lifetime_charging_energy
+lifetime_discharge:
+  - sensor.battery_1_lifetime_discharging_energy
+  - sensor.battery_2_lifetime_discharging_energy
+# discharge_positive: false      # als je sensor laden positief meldt
