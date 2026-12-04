@@ -4,7 +4,9 @@ Een set van 26 zelfgemaakte, geanimeerde dashboardtegels voor [Home Assistant](h
 
 *English: a set of 26 animated, dependency-free custom Lovelace cards in one consistent style. The UI text is Dutch; the cards work with any language setting. Each card is configured in YAML, see the examples below.*
 
-![Afzuiging-tegel, licht en donker](docs/itho-fan-card.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp"><img src="docs/overview.webp" alt="Een greep uit de tegels"></picture>
+
+*De afbeeldingen zijn gemaakt met nagebootste gegevens (zie [`tools/`](tools/)), niet met een echt huis.*
 
 ## Installeren
 
@@ -60,6 +62,8 @@ Een paar tegels zijn gemaakt rond een specifieke integratie en gaan uit van de N
 
 #### Energie · `custom:energy-flow-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/energy-flow-card-dark.webp"><img src="docs/screenshots/energy-flow-card.webp" width="380" alt="Energie"></picture>
+
 Zon, net, huis, thuisbatterijen en auto in een doorsnede van het huis met bewegende stroom.
 
 ```yaml
@@ -100,6 +104,8 @@ car:
 
 #### Stroomprijs · `custom:power-price-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/power-price-card-dark.webp"><img src="docs/screenshots/power-price-card.webp" width="380" alt="Stroomprijs"></picture>
+
 Dynamische stroomprijs per kwartier met goedkoopste en duurste momenten, kosten van vandaag en de maand, optioneel met de sturing van Home Battery Control.
 
 ```yaml
@@ -119,6 +125,8 @@ costs: top
 ```
 
 #### Zonnepanelen · `custom:solar-forecast-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/solar-forecast-card-dark.webp"><img src="docs/screenshots/solar-forecast-card.webp" width="380" alt="Zonnepanelen"></picture>
 
 Opbrengst per dakhelft naast de Solcast-voorspelling, met piek, maand, jaar en totaal.
 
@@ -150,6 +158,8 @@ year: sensor.solar_energy_year
 
 #### Auto · `custom:ev-car-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ev-car-card-dark.webp"><img src="docs/screenshots/ev-car-card.webp" width="380" alt="Auto"></picture>
+
 Elektrische auto met laadpaal: accu, bereik, laden, slot, klimaatregeling, open deuren en meldingen. Gemaakt voor de Volvo-integratie en de Wallbox-integratie (Nederlandse entity-namen), andere merken via `entities:`.
 
 ```yaml
@@ -166,6 +176,8 @@ wallbox: wallbox_thuis     # voorvoegsel van de Wallbox-entiteiten (optioneel)
 
 #### Afzuiging (Itho) · `custom:itho-fan-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/itho-fan-card-dark.webp"><img src="docs/screenshots/itho-fan-card.webp" width="380" alt="Afzuiging (Itho)"></picture>
+
 Itho centrale afzuiging via de IthoWiFi-module (I2C + virtuele afstandsbediening): standen, timers, snelheidsschuif, vochtigheid in de badkamer naast die in de box, en een automatisering voor afzuigen na het douchen. Tik op de afbeelding om de webinterface van de module te openen.
 
 ```yaml
@@ -181,6 +193,8 @@ url: http://nrg-itho-xxxx.local              # optioneel: webinterface van de mo
 
 #### Airco · `custom:airco-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/airco-card-dark.webp"><img src="docs/screenshots/airco-card.webp" width="380" alt="Airco"></picture>
+
 Wandunit met geanimeerde luchtstroom, temperatuur, standen, ventilator en aan/uit.
 
 ```yaml
@@ -193,6 +207,8 @@ energy: sensor.bedroom_ac_energy                 # optioneel
 ```
 
 #### Klimaat · `custom:climate-hub-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/climate-hub-card-dark.webp"><img src="docs/screenshots/climate-hub-card.webp" width="380" alt="Klimaat"></picture>
 
 Kies een verwarming of airco uit een lijst en bedien die in dezelfde tegel.
 
@@ -214,6 +230,8 @@ zones:
 
 #### Thermostaat · `custom:nest-thermostat-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nest-thermostat-card-dark.webp"><img src="docs/screenshots/nest-thermostat-card.webp" width="380" alt="Thermostaat"></picture>
+
 Witte thermostaat met puntjes-display, kamer- en doeltemperatuur, eco en aan/uit. Met `look: heater` een infraroodpaneel.
 
 ```yaml
@@ -226,6 +244,8 @@ name: Woonkamer
 ### Verlichting
 
 #### Kamerverlichting · `custom:room-lights-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/room-lights-card-dark.webp"><img src="docs/screenshots/room-lights-card.webp" width="380" alt="Kamerverlichting"></picture>
 
 Lampen, scenes en schakelaars van een kamer in één tegel, met een lamp-afbeelding die meekleurt en optioneel het gemeten licht (lux).
 
@@ -256,6 +276,8 @@ lux_style: text
 
 #### Agenda · `custom:family-agenda-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/family-agenda-card-dark.webp"><img src="docs/screenshots/family-agenda-card.webp" width="380" alt="Agenda"></picture>
+
 Familie-agenda met afvalophaaldagen, aanklikbare dagen en een lijst met komende afspraken.
 
 ```yaml
@@ -269,6 +291,8 @@ max: 6
 ```
 
 #### Bediening · `custom:home-controls-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-controls-card-dark.webp"><img src="docs/screenshots/home-controls-card.webp" width="380" alt="Bediening"></picture>
 
 Garagedeur met afbeelding plus groepen schakelaars (sfeer, kerstverlichting, automatiseringen) met eigen kleur en icoon.
 
@@ -301,6 +325,8 @@ groups:
 
 #### Beveiliging · `custom:security-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/security-card-dark.webp"><img src="docs/screenshots/security-card.webp" width="380" alt="Beveiliging"></picture>
+
 Wie is er thuis, welke deuren open staan en wat de camera’s zien, met een eigen alarm (pincode, gastcode, vakantiemodus).
 
 ```yaml
@@ -325,6 +351,8 @@ away: input_boolean.away
 
 #### Rolluik · `custom:room-shutter-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/room-shutter-card-dark.webp"><img src="docs/screenshots/room-shutter-card.webp" width="380" alt="Rolluik"></picture>
+
 Raam met rolluik op de echte stand, bediening, favoriete stand ("my position") en stille modus.
 
 ```yaml
@@ -340,6 +368,8 @@ covers:
 
 #### Weer · `custom:weather-scene-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/weather-scene-card-dark.webp"><img src="docs/screenshots/weather-scene-card.webp" width="380" alt="Weer"></picture>
+
 Actueel weer met bewegende afbeelding en een vooruitzicht per dag of per uur.
 
 ```yaml
@@ -351,6 +381,8 @@ entity: weather.home
 ### Veiligheid
 
 #### Camera · `custom:camera-sensor-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/camera-sensor-card-dark.webp"><img src="docs/screenshots/camera-sensor-card.webp" width="380" alt="Camera"></picture>
 
 Camerabeelden met de sensoren van dezelfde ruimte (deuren, beweging, trilling) en bediening van de garagedeur. Met `layout: strip` een rij camera’s.
 
@@ -374,6 +406,8 @@ sensors:
 
 #### Rookmelders · `custom:smoke-detectors-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/smoke-detectors-card-dark.webp"><img src="docs/screenshots/smoke-detectors-card.webp" width="380" alt="Rookmelders"></picture>
+
 Een of meer rookmelders met batterij en stil-knop, en een melder-afbeelding die de status laat zien.
 
 ```yaml
@@ -387,6 +421,8 @@ detectors:
 ```
 
 #### Sensoren · `custom:sensor-overview-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/sensor-overview-card-dark.webp"><img src="docs/screenshots/sensor-overview-card.webp" width="380" alt="Sensoren"></picture>
 
 Verzameltegel voor deur- en bewegingssensoren in groepen: wat staat er open en waar is het laatst bewogen.
 
@@ -411,6 +447,8 @@ groups:
 
 #### Tv / speaker · `custom:room-tv-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/room-tv-card-dark.webp"><img src="docs/screenshots/room-tv-card.webp" width="380" alt="Tv / speaker"></picture>
+
 Televisie (eventueel met Apple TV en soundbar) of een losse speaker: aan/uit, afspelen, volume, apps, radio en een uitklapbare afstandsbediening.
 
 ```yaml
@@ -434,6 +472,8 @@ sources: [Netflix, YouTube, Disney+]
 
 #### Perfume Genie · `custom:perfume-genie-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/perfume-genie-card-dark.webp"><img src="docs/screenshots/perfume-genie-card.webp" width="380" alt="Perfume Genie"></picture>
+
 Rituals Perfume Genie (koperen druppelmodel) met aan/uit, geur, hoeveelheid parfum en vulling van de cartridge, gemeten of geschat uit branduren.
 
 ```yaml
@@ -453,6 +493,8 @@ cartridge_present: binary_sensor.perfume_genie_cartridge
 
 #### 3D-printer · `custom:printer-3d-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/printer-3d-card-dark.webp"><img src="docs/screenshots/printer-3d-card.webp" width="380" alt="3D-printer"></picture>
+
 Voortgang, bediening, temperaturen, filament en camera van een Creality K-serie printer (ha_creality_ws), met foutomschrijving en noodstop.
 
 ```yaml
@@ -464,6 +506,8 @@ emergency: script.printer_emergency_stop   # optioneel
 ```
 
 #### Laserprinter · `custom:laser-printer-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/laser-printer-card-dark.webp"><img src="docs/screenshots/laser-printer-card.webp" width="380" alt="Laserprinter"></picture>
 
 Status van een laserprinter met de tonercartridges (IPP-integratie).
 
@@ -480,6 +524,8 @@ toners:
 ```
 
 #### Wasmachine / droger / vaatwasser · `custom:laundry-appliance-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/laundry-appliance-card-dark.webp"><img src="docs/screenshots/laundry-appliance-card.webp" width="380" alt="Wasmachine / droger / vaatwasser"></picture>
 
 Geanimeerd apparaat met programma, resttijd, voortgang, deur en aan/uit (Home Connect).
 
@@ -498,6 +544,8 @@ power: switch.washer_power
 
 #### Wijnklimaatkast · `custom:wine-cooler-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wine-cooler-card-dark.webp"><img src="docs/screenshots/wine-cooler-card.webp" width="380" alt="Wijnklimaatkast"></picture>
+
 Geanimeerde wijnkast met aan/uit, verbruik, totaalverbruik en storingen (via een slimme stekker).
 
 ```yaml
@@ -514,6 +562,8 @@ active_above: 15
 ### Tuin
 
 #### Watergeven · `custom:garden-water-card`
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/garden-water-card-dark.webp"><img src="docs/screenshots/garden-water-card.webp" width="380" alt="Watergeven"></picture>
 
 Timer, waterklep en waterverbruik van de tuinsproeier, met waarschuwing bij te veel doorstroming.
 
@@ -533,6 +583,8 @@ flow_max: 30
 
 #### Batterijen · `custom:battery-overview-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/battery-overview-card-dark.webp"><img src="docs/screenshots/battery-overview-card.webp" width="380" alt="Batterijen"></picture>
+
 Overzicht van alle apparaten op batterijen, gesorteerd op wat het eerst leeg raakt. Kan ook alle entiteiten met een label oppakken.
 
 ```yaml
@@ -550,6 +602,8 @@ entities:
 
 #### Beheer HA · `custom:ha-beheer-card`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ha-beheer-card-dark.webp"><img src="docs/screenshots/ha-beheer-card.webp" width="380" alt="Beheer HA"></picture>
+
 Voor HA in een Proxmox-cluster: op welke node HA draait, de nodes met CPU/RAM/temperatuur, replicatie, back-up en updates. Vraagt eigen template-sensoren; zie de code voor de verwachte attributen.
 
 ```yaml
@@ -566,6 +620,10 @@ nodes:
     cpu: sensor.pve1_cpu_usage
     mem: sensor.pve1_memory_usage
 ```
+
+## Afbeeldingen opnieuw maken
+
+In [`tools/`](tools/) staat een testpagina die elke tegel tekent met nagebootste gegevens, en een Playwright-script dat er afbeeldingen van maakt (licht en donker). Handig als je een tegel aanpast en wilt zien hoe hij eruitziet zonder je eigen Home Assistant.
 
 ## Goed om te weten
 

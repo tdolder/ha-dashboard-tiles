@@ -1,2 +1,5 @@
 node_modules/
 .DS_Store
+tools/out/
+tools/mdi-all.js
+tools/configs.js
