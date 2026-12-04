@@ -1,7 +1,7 @@
 /* ha-dashboard-tiles: alle tegels in een bestand. Zie https://github.com/tdolder/ha-dashboard-tiles */
 
 /* ===== battery-savings-card ===== */
-/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE). v1.0.0 */
+/* Batterijbesparing-tegel: wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies (RTE), voor een of alle strategieën. v1.1.0 */
 (() => {
   const OK = '34,160,107', CH = '46,184,114', DIS = '245,140,40', OFF = '100,116,139', BAD = '229,72,77';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -11,6 +11,9 @@
   const num = (o) => { const v = o ? parseFloat(o.state) : NaN; return isFinite(v) ? v : null; };
   const DAY = 864e5;
   const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  // Nederlandse namen voor de strategieën van Home Battery Control
+  const SNAME = { 'Dynamic': 'Dynamisch', 'Self-consumption': 'Zelfverbruik', 'Charge PV': 'Laden met zon', 'Timed': 'Tijdgestuurd', 'Charge': 'Laden', 'Sell': 'Verkopen', 'Zero import': 'Nul-afname', 'Full stop': 'Gestopt', 'Standby / peak shave': 'Stand-by' };
+  const SCOL = ['56,132,255', '245,140,40', '46,184,114', '168,85,247', '20,184,166', '229,72,77', '100,116,139'];
 
   const ART = `
 <svg viewBox="0 0 120 112" aria-hidden="true">
@@ -74,6 +77,15 @@ ha-card::before{content:"";position:absolute;inset:0;pointer-events:none;backgro
 .pc .pk{font-size:11.5px;font-weight:600;color:var(--secondary-text-color);white-space:nowrap}
 .pc .pv{font-size:18px;line-height:1.2;font-weight:600;color:var(--primary-text-color);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pc .ps{font-size:10.5px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
+.strat{border-radius:12px;background:var(--chip);padding:8px 12px 9px;display:flex;flex-direction:column;gap:6px}
+.strat .sh{font-size:11.5px;font-weight:600;color:var(--secondary-text-color)}
+.sbar{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.sbar i{display:block;height:100%}
+.slist{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--secondary-text-color);font-variant-numeric:tabular-nums}
+.slist span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.slist i{width:8px;height:8px;border-radius:50%}
+.slist b{font-weight:600;color:var(--primary-text-color)}
 .note{font-size:11px;color:var(--secondary-text-color);text-align:center;margin-top:-2px}
 /* afbeelding */
 .lvl{fill:rgb(${OK});opacity:.85}
@@ -95,21 +107,22 @@ ha-card[data-act="idle"] .arr{opacity:.35}
 
   // Rekent de besparing uit met een voorraad (FIFO): elke geladen kWh komt met zijn prijs in de batterij,
   // en een ontladen kWh kost de laadprijs gedeeld door de RTE. Telt alleen ontladen terwijl de strategie klopt.
-  function settle(slots, rte, inStrategy, from, to = Infinity) {
+  function settle(slots, rte, stratAt, include, from, to = Infinity) {
     const stock = [];
-    const res = { dis: 0, val: 0, cost: 0, loss: 0, ch: 0, chCost: 0 };
+    const res = { dis: 0, val: 0, cost: 0, loss: 0, ch: 0, chCost: 0, by: {} };
     let avgP = 0, avgN = 0;
     slots.forEach((s) => { if (s.kwh < 0) { avgP += -s.kwh * s.p; avgN += -s.kwh; } });
     const fallback = avgN ? avgP / avgN : 0;
     for (const s of slots) {
       if (s.kwh < 0) {
         stock.push({ e: -s.kwh * rte, p: s.p / rte });
-        if (s.t >= from && s.t < to && inStrategy(s.t)) { res.ch += -s.kwh; res.chCost += -s.kwh * s.p; }
+        if (s.t >= from && s.t < to && include(stratAt(s.t))) { res.ch += -s.kwh; res.chCost += -s.kwh * s.p; }
       } else if (s.kwh > 0) {
         let need = s.kwh, cost = 0;
         while (need > 1e-9 && stock.length) { const b = stock[0], u = Math.min(b.e, need); cost += u * b.p; b.e -= u; need -= u; if (b.e <= 1e-9) stock.shift(); }
         if (need > 1e-9) cost += need * fallback / rte;
-        if (s.t >= from && s.t < to && inStrategy(s.t)) { res.dis += s.kwh; res.val += s.kwh * s.p; res.cost += cost; res.loss += cost * (1 - rte); }
+        const st = stratAt(s.t);
+        if (s.t >= from && s.t < to && include(st)) { res.dis += s.kwh; res.val += s.kwh * s.p; res.cost += cost; res.loss += cost * (1 - rte); res.by[st] = (res.by[st] || 0) + s.kwh * s.p - cost; }
       }
     }
     res.save = res.val - res.cost;
@@ -140,6 +153,10 @@ ha-card[data-act="idle"] .arr{opacity:.35}
 
     _info(id) { if (id && this._hass.states[id]) this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: id } })); }
 
+    _all() { const v = String(this._config.strategy_value || '').toLowerCase(); return !this._config.strategy || v === 'all' || v === 'alle'; }
+
+    _sname(s) { return (this._config.strategy_names || {})[s] || SNAME[s] || s || 'Onbekend'; }
+
     // RTE: vast getal, of gemeten uit de levenslange laad- en ontlaadtellers
     _rte() {
       const c = this._config, h = this._hass;
@@ -161,7 +178,8 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       const [short, long, sh] = await Promise.all([stats(shortFrom, '5minute'), stats(longFrom, 'hour'), hist]);
       // strategie-wissels op een tijdlijn
       const changes = ((sh && sh[c.strategy]) || []).map((x) => ({ t: (x.lu || x.lc || 0) * 1000, s: x.s })).sort((a, b) => a.t - b.t);
-      const inStrategy = !c.strategy ? () => true : (t) => { let s = null; for (const x of changes) { if (x.t <= t) s = x.s; else break; } if (s == null && changes.length) s = changes[0].s; return s === c.strategy_value; };
+      const stratAt = !c.strategy ? () => '' : (t) => { let s = null; for (const x of changes) { if (x.t <= t) s = x.s; else break; } if (s == null && changes.length) s = changes[0].s; return s || ''; };
+      const include = this._all() ? () => true : (st) => st === c.strategy_value;
       const sign = c.discharge_positive ? 1 : -1, thr = c.threshold;
       const toSlots = (res, hours) => {
         const pmap = new Map(((res && res[c.price]) || []).map((r) => [+new Date(r.start), r.mean]));
@@ -175,13 +193,13 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       const rte = this._rte().v;
       const yday = today - DAY;
       // week en maand: uurgegevens tot vandaag plus de precieze cijfers van vandaag
-      const add = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] + b[k]]));
-      const day = settle(fine, rte, inStrategy, today);
+      const add = (a, b) => { const o = Object.fromEntries(Object.keys(a).filter((k) => k !== 'by').map((k) => [k, a[k] + b[k]])); o.by = { ...a.by }; Object.entries(b.by).forEach(([k, v]) => (o.by[k] = (o.by[k] || 0) + v)); return o; };
+      const day = settle(fine, rte, stratAt, include, today);
       this._data = {
-        t: now, today, inStrategy, day,
-        yday: settle(fine, rte, inStrategy, yday, today),
-        week: add(settle(coarse, rte, inStrategy, week, today), day),
-        month: add(settle(coarse, rte, inStrategy, month, today), day),
+        t: now, today, day,
+        yday: settle(fine, rte, stratAt, include, yday, today),
+        week: add(settle(coarse, rte, stratAt, include, week, today), day),
+        month: add(settle(coarse, rte, stratAt, include, month, today), day),
         slots: fine.filter((s) => s.t >= today),
       };
     }
@@ -212,10 +230,11 @@ ha-card[data-act="idle"] .arr{opacity:.35}
   <div class="chart"><svg viewBox="0 0 300 104"></svg><div class="leg"><span><i style="background:rgb(${CH})"></i>laden</span><span><i style="background:rgb(${DIS})"></i>ontladen</span><span><i style="background:color-mix(in srgb,var(--primary-text-color) 55%,transparent);height:2px;vertical-align:3px"></i>prijs</span></div></div>
   <div class="calc"></div>
   <div class="per"></div>
+  <div class="strat" hidden></div>
   <div class="note"></div>
 </ha-card>`;
       const $ = (s) => this.shadowRoot.querySelector(s);
-      this._el = { card: $('ha-card'), name: $('.name'), pt: $('.pt'), big: $('.big'), sub: $('.sub'), pnow: $('.pnow'), svg: $('.chart svg'), calc: $('.calc'), per: $('.per'), note: $('.note') };
+      this._el = { card: $('ha-card'), name: $('.name'), pt: $('.pt'), big: $('.big'), sub: $('.sub'), pnow: $('.pnow'), svg: $('.chart svg'), calc: $('.calc'), per: $('.per'), strat: $('.strat'), note: $('.note') };
       $('.top').addEventListener('click', () => this._info(this._config.strategy || this._config.price));
       $('.chart').addEventListener('click', () => this._info(this._config.price));
       this._built = true;
@@ -253,10 +272,11 @@ ha-card[data-act="idle"] .arr{opacity:.35}
       if (key === this._key) return;
       this._key = key;
       e.pnow.textContent = now != null ? `nu ${pr(now)} per kWh` : '';
-      if (!d) { e.big.textContent = '…'; e.sub.textContent = this._err ? 'Geen gegevens: ' + this._err : 'Gegevens ophalen'; e.card.style.setProperty('--sc', OFF); e.pt.textContent = active ? c.strategy_label : 'Andere strategie'; return; }
+      if (!d) { e.big.textContent = '…'; e.sub.textContent = this._err ? 'Geen gegevens: ' + this._err : 'Gegevens ophalen'; e.card.style.setProperty('--sc', OFF); e.pt.textContent = this._all() ? (so ? this._sname(so.state) : 'Alle strategieën') : active ? c.strategy_label : 'Andere strategie'; return; }
       const day = d.day, good = day.save >= 0;
-      e.card.style.setProperty('--sc', !active ? OFF : good ? OK : BAD);
-      e.pt.textContent = active ? c.strategy_label : `${so.state} actief`;
+      const all = this._all();
+      e.card.style.setProperty('--sc', !all && !active ? OFF : good ? OK : BAD);
+      e.pt.textContent = all ? (so ? this._sname(so.state) : 'Alle strategieën') : active ? c.strategy_label : `${this._sname(so.state)} actief`;
       e.big.innerHTML = `${eur(day.save)}<small>bespaard vandaag</small>`;
       e.sub.innerHTML = day.dis > 0.05 ? `<b>${kwh(day.dis)} kWh</b> verschoven · ${pr(day.cost / day.dis * rte.v)} → ${pr(day.val / day.dis)}` : day.ch > 0.05 ? `<b>${kwh(day.ch)} kWh</b> goedkoop geladen voor later` : 'Nog niet geladen of ontladen';
       const chP = day.dis > 0 ? day.cost / day.dis * rte.v : 0, disP = day.dis > 0 ? day.val / day.dis : 0, need = rte.v ? day.dis / rte.v : 0;
@@ -267,7 +287,14 @@ ha-card[data-act="idle"] .arr{opacity:.35}
 <div class="row loss"><span class="k">waarvan verlies door RTE ${Math.round(rte.v * 100)}%${rte.measured ? ' (gemeten)' : ''}</span><span class="v">${eur(-day.loss)}</span></div>`;
       const pc = (k, r, s) => `<div class="pc"><div class="pk">${k}</div><div class="pv">${eur(r.save)}</div><div class="ps">${s || (r.dis > 0.05 ? kwh(r.dis) + ' kWh ontladen' : 'niets ontladen')}</div></div>`;
       e.per.innerHTML = pc('Gisteren', d.yday) + pc('Deze week', d.week) + pc('Deze maand', d.month);
-      e.note.textContent = `Alleen gerekend als de strategie ${c.strategy_label.toLowerCase()} is · laadprijs ÷ RTE`;
+      // verdeling per strategie (deze maand)
+      const by = Object.entries(d.month.by || {}).filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => b[1] - a[1]);
+      e.strat.hidden = !all || !c.strategy || !by.length;
+      if (!e.strat.hidden) {
+        const pos = by.reduce((a, [, v]) => a + Math.max(0, v), 0) || 1;
+        e.strat.innerHTML = `<div class="sh">Deze maand per strategie</div><div class="sbar">${by.filter(([, v]) => v > 0).map(([k, v], i) => `<i style="flex:${v / pos};background:rgb(${SCOL[i % SCOL.length]})"></i>`).join('')}</div><div class="slist">${by.map(([k, v], i) => `<span><i style="background:rgb(${v > 0 ? SCOL[i % SCOL.length] : BAD})"></i>${this._sname(k)} <b>${eur(v)}</b></span>`).join('')}</div>`;
+      }
+      e.note.textContent = all ? 'Alle strategieën · laadprijs ÷ RTE' : `Alleen gerekend als de strategie ${c.strategy_label.toLowerCase()} is · laadprijs ÷ RTE`;
       this._chart(d);
     }
   }

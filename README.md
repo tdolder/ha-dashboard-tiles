@@ -25,7 +25,7 @@ Wil je maar één tegel? Gebruik dan het losse bestand uit [`cards/`](cards/) op
 
 | Tegel | Type | Wat hij doet | Versie |
 |---|---|---|---|
-| **Batterijbesparing** | `custom:battery-savings-card` | Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt optioneel alleen mee als een bepaalde strategie (bv. Home Battery Control "Dynamic") actief is. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers. | 1.0.0 |
+| **Batterijbesparing** | `custom:battery-savings-card` | Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt alle strategieën mee met een verdeling per strategie, of alleen één strategie (bv. Home Battery Control "Dynamic"). Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers. | 1.1.0 |
 | **Energie** | `custom:energy-flow-card` | Zon, net, huis, thuisbatterijen en auto in een doorsnede van het huis met bewegende stroom. | 1.1.3 |
 | **Stroomprijs** | `custom:power-price-card` | Dynamische stroomprijs per kwartier met goedkoopste en duurste momenten, kosten van vandaag en de maand, optioneel met de sturing van Home Battery Control. | 1.4.3 |
 | **Zonnepanelen** | `custom:solar-forecast-card` | Opbrengst per dakhelft naast de Solcast-voorspelling, met piek, maand, jaar en totaal. | 1.0.1 |
@@ -65,7 +65,7 @@ Een paar tegels zijn gemaakt rond een specifieke integratie en gaan uit van de N
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/battery-savings-card-dark.webp"><img src="docs/screenshots/battery-savings-card.webp" width="380" alt="Batterijbesparing"></picture>
 
-Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt optioneel alleen mee als een bepaalde strategie (bv. Home Battery Control "Dynamic") actief is. Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers.
+Wat de thuisbatterijen opleveren door goedkoop te laden en duur te ontladen, inclusief het verlies door de RTE. Elke ontladen kWh kost de prijs waarvoor hij geladen is (eerst geladen, eerst ontladen) gedeeld door de RTE. De RTE wordt gemeten uit de levenslange tellers of vast ingesteld. Telt alle strategieën mee met een verdeling per strategie, of alleen één strategie (bv. Home Battery Control "Dynamic"). Haalt alles uit de geschiedenis van Home Assistant, zonder extra helpers.
 
 ```yaml
 type: custom:battery-savings-card
@@ -76,8 +76,8 @@ batteries:                       # vermogen per batterij, + = ontladen
 price: sensor.electricity_price  # prijs per kWh met statistieken (state_class measurement)
 prices: sensor.nordpool_prices   # optioneel: prijzen per kwartier voor de grafiek (raw_today)
 strategy: input_select.house_battery_strategy   # optioneel
-strategy_value: Dynamic
-strategy_label: Dynamisch
+strategy_value: all              # alle strategieën, of bv. Dynamic voor alleen die
+# strategy_label: Dynamisch      # naam in de tegel bij één strategie
 rte: auto                        # of een vast getal, bv. 0.85
 lifetime_charge:
   - sensor.battery_1_lifetime_charging_energy

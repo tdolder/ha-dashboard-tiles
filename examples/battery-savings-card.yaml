@@ -6,8 +6,8 @@ batteries:                       # vermogen per batterij, + = ontladen
 price: sensor.electricity_price  # prijs per kWh met statistieken (state_class measurement)
 prices: sensor.nordpool_prices   # optioneel: prijzen per kwartier voor de grafiek (raw_today)
 strategy: input_select.house_battery_strategy   # optioneel
-strategy_value: Dynamic
-strategy_label: Dynamisch
+strategy_value: all              # alle strategieën, of bv. Dynamic voor alleen die
+# strategy_label: Dynamisch      # naam in de tegel bij één strategie
 rte: auto                        # of een vast getal, bv. 0.85
 lifetime_charge:
   - sensor.battery_1_lifetime_charging_energy
