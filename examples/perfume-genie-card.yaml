@@ -1,0 +1,10 @@
+type: custom:perfume-genie-card
+name: Perfume Genie
+switch: switch.perfume_genie
+perfume: sensor.perfume_genie_perfume
+amount: number.perfume_genie_perfume_amount
+fill: sensor.perfume_genie_fill
+cartridge_present: binary_sensor.perfume_genie_cartridge
+# schatting als Rituals geen vulling meldt (input_number met branduren):
+# cartridge: input_number.perfume_genie_cartridge_hours
+# cartridge_hours: 270

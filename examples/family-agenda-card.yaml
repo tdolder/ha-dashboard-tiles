@@ -1,0 +1,7 @@
+type: custom:family-agenda-card
+name: Agenda
+calendars:
+  - calendar.family
+waste: calendar.waste_collection   # optioneel, bv. Afvalwijzer
+days: 21
+max: 6

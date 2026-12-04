@@ -1,0 +1,14 @@
+type: custom:room-tv-card
+name: Tv woonkamer
+entity: media_player.living_room_apple_tv
+tv: media_player.living_room_tv
+audio: media_player.living_room_soundbar   # optioneel
+remote: remote.living_room_apple_tv
+remote_type: appletv
+sources: [Netflix, YouTube, Disney+]
+
+# of een losse speaker:
+# type: custom:room-tv-card
+# kind: speaker
+# model: sonos
+# entity: media_player.kitchen

@@ -1,0 +1,9 @@
+type: custom:laser-printer-card
+name: Laserprinter
+entity: sensor.color_laserjet
+warn: 20
+toners:
+  - sensor.color_laserjet_black_cartridge
+  - sensor.color_laserjet_cyan_cartridge
+  - sensor.color_laserjet_magenta_cartridge
+  - sensor.color_laserjet_yellow_cartridge

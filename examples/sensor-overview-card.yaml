@@ -1,0 +1,14 @@
+type: custom:sensor-overview-card
+name: Deuren en beweging
+groups:
+  - title: Deuren
+    sensors:
+      - entity: binary_sensor.back_door
+        name: Achterdeur
+        kind: door
+        battery: sensor.back_door_battery
+  - title: Beweging
+    sensors:
+      - entity: binary_sensor.hallway_motion
+        name: Hal
+        battery: sensor.hallway_motion_battery

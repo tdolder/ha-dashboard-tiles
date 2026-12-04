@@ -1,0 +1,13 @@
+type: custom:climate-hub-card
+name: Klimaat
+# gebruikt de nest-thermostat-card en airco-card, die moeten ook geladen zijn
+zones:
+  - entity: climate.living_room
+    name: Woonkamer
+    kind: nest
+  - entity: climate.kitchen_ac
+    name: Keuken
+    kind: airco
+    outside: sensor.kitchen_ac_outside_temperature
+    humidity: sensor.kitchen_humidity
+    energy: sensor.kitchen_ac_energy

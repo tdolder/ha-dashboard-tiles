@@ -1,0 +1,24 @@
+type: custom:home-controls-card
+name: Bediening
+cover: cover.garage_door
+cover_name: Garage
+party: input_boolean.party_mode
+christmas: input_boolean.christmas
+groups:
+  - title: Sfeer
+    items:
+      - entity: input_boolean.party_mode
+        name: Party
+        icon: mdi:party-popper
+        color: party
+      - entity: input_boolean.christmas
+        name: Kerst
+        icon: mdi:hexagram
+        color: xmas
+  - title: Automatisering
+    wide: true
+    items:
+      - entity: automation.motion_light_hallway
+        name: Bewegingslicht overloop
+        icon: mdi:motion-sensor
+        color: auto            # of een eigen kleur als "249,115,22"

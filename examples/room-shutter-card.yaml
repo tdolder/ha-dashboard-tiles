@@ -1,0 +1,8 @@
+type: custom:room-shutter-card
+name: Slaapkamer
+covers:
+  - name: Slaapkamer links
+    short: Links
+    entity: cover.bedroom_left
+    my: button.bedroom_left_my_position
+    my_value: number.bedroom_left_my_position

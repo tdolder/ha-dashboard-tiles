@@ -1,0 +1,20 @@
+type: custom:room-lights-card
+name: Woonkamer
+lights:
+  - entity: light.ceiling
+    icon: mdi:ceiling-light
+  - entity: light.tv_led_strip
+    icon: mdi:led-strip-variant
+  - entity: switch.christmas_tree
+    icon: mdi:pine-tree
+    name: Kerstboom
+scenes:
+  - scene.living_room_bright
+  - entity: scene.living_room_dimmed
+    name: Gedimd
+switches:
+  - entity: switch.music_gear
+    icon: mdi:music
+    name: Muziek
+lux: sensor.living_room_illuminance   # optioneel
+lux_style: text

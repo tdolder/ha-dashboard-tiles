@@ -1,0 +1,5 @@
+type: custom:printer-3d-card
+name: 3D-printer
+prefix: k2plus_xxxx                   # voorvoegsel van de printer-entiteiten
+power: light.printer_plug             # optioneel
+emergency: script.printer_emergency_stop   # optioneel

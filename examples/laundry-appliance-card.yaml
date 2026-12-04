@@ -1,0 +1,10 @@
+type: custom:laundry-appliance-card
+appliance: washer          # washer, dryer of dishwasher
+name: Wasmachine
+status: sensor.washer_operation_state
+program: select.washer_active_program
+selected_program: select.washer_selected_program
+end_time: sensor.washer_program_finish_time
+progress: sensor.washer_program_progress
+door: sensor.washer_door
+power: switch.washer_power

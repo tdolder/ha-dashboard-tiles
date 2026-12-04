@@ -1,0 +1,9 @@
+type: custom:garden-water-card
+name: Water tuin
+timer: timer.garden_water
+valve: switch.garden_water_valve
+flow: sensor.water_meter_flow
+durations: [10, 20, 30]
+flow_warn: 10
+flow_high: 15
+flow_max: 30

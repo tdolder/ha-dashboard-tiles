@@ -1,0 +1,12 @@
+type: custom:ha-beheer-card
+name: Beheer HA
+node_entity: sensor.ha_running_on_node
+nodes_entity: sensor.proxmox_nodes_online
+replication_entity: sensor.ha_replication
+nodes:
+  - id: pve1
+    model: NUC
+    ip: 192.0.2.10            # opent https://<ip>:8006
+    temp: sensor.pve1_cpu_temperature
+    cpu: sensor.pve1_cpu_usage
+    mem: sensor.pve1_memory_usage

@@ -1,0 +1,21 @@
+type: custom:solar-forecast-card
+name: Zonnepanelen
+power: sensor.solar_power
+strings:
+  - name: West
+    power: sensor.solar_west_power
+    today: sensor.solar_west_energy_today
+    temp: sensor.inverter_west_temperature
+    max: 3500
+  - name: Oost
+    power: sensor.solar_east_power
+    today: sensor.solar_east_energy_today
+    max: 3500
+today: sensor.solar_energy_today
+forecast_today: sensor.solcast_pv_forecast_forecast_today
+forecast_tomorrow: sensor.solcast_pv_forecast_forecast_tomorrow
+remaining: sensor.solcast_pv_forecast_forecast_remaining_today
+peak_today: sensor.solcast_pv_forecast_peak_forecast_today
+peak_time_today: sensor.solcast_pv_forecast_peak_time_today
+month: sensor.solar_energy_month
+year: sensor.solar_energy_year

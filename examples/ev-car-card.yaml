@@ -1,0 +1,7 @@
+type: custom:ev-car-card
+name: Mijn auto
+car: volvo_ex30            # voorvoegsel van de Volvo-entiteiten
+wallbox: wallbox_thuis     # voorvoegsel van de Wallbox-entiteiten (optioneel)
+# climate_minutes: 30
+# entities:                # elke entiteit is los te overschrijven
+#   soc: sensor.my_car_battery

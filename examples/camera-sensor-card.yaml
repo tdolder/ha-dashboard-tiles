@@ -1,0 +1,15 @@
+type: custom:camera-sensor-card
+name: Garage
+cover: cover.garage_door
+cameras:
+  - entity: camera.garage_outside
+    name: Buiten
+    motion: binary_sensor.garage_outside_motion
+    person: binary_sensor.garage_outside_person_detected
+    vehicle: binary_sensor.garage_outside_vehicle_detected
+sensors:
+  - entity: binary_sensor.garage_side_door
+    name: Loopdeur
+  - entity: binary_sensor.garage_motion
+    name: Beweging
+    battery: sensor.garage_motion_battery

@@ -1,0 +1,8 @@
+type: custom:itho-fan-card
+name: Afzuiging
+prefix: itho_cve_silent                      # voorvoegsel van de IthoWiFi-entiteiten
+wet: 60                                      # vanaf deze vochtigheid "vochtig"
+humidity: sensor.bathroom_humidity           # optioneel: sensor in de badkamer
+shower: automation.bathroom_fan_after_shower # optioneel: aan/uit-schakelaar in de tegel
+shower_rise: sensor.bathroom_humidity_rise_15_min
+url: http://nrg-itho-xxxx.local              # optioneel: webinterface van de module

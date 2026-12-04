@@ -1,0 +1,4 @@
+type: custom:nest-thermostat-card
+entity: climate.living_room
+name: Woonkamer
+# look: heater

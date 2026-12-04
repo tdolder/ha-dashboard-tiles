@@ -1,0 +1,7 @@
+type: custom:smoke-detectors-card
+name: Rookmelders
+detectors:
+  - name: Keuken
+    smoke: binary_sensor.smoke_kitchen_smoke
+    battery: sensor.smoke_kitchen_battery
+    mute: button.smoke_kitchen_mute_alarm

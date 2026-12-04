@@ -1,0 +1,13 @@
+type: custom:power-price-card
+name: Stroomprijs
+price: sensor.electricity_price          # huidige prijs
+prices: sensor.nordpool_prices           # Nord Pool met today/tomorrow-attributen
+window_hours: 3
+peak_hours: 1
+cost_today: sensor.grid_cost_today
+import_today: sensor.grid_import_today
+export_today: sensor.grid_export_today
+power: sensor.grid_power
+reference: 0.2
+battery: false        # true als je Home Battery Control gebruikt
+costs: top

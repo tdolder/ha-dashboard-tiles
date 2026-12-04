@@ -1,0 +1,8 @@
+type: custom:wine-cooler-card
+name: Wijnklimaatkast
+switch: switch.wine_cooler_plug
+power: sensor.wine_cooler_power
+energy: sensor.wine_cooler_energy
+problems:
+  - binary_sensor.wine_cooler_overheating
+active_above: 15

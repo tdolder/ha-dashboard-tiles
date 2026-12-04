@@ -1,0 +1,17 @@
+type: custom:security-card
+name: Beveiliging
+persons:
+  - person.bewoner_1
+  - person.bewoner_2
+doors:
+  - entity: cover.garage_door
+    name: Garagedeur
+    kind: garage
+  - entity: binary_sensor.back_door
+    name: Achterdeur
+    kind: door
+  - entity: lock.car_lock
+    name: Auto
+    kind: car
+panel: alarm_control_panel.home_alarm     # optioneel
+away: input_boolean.away

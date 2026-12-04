@@ -1,0 +1,10 @@
+type: custom:battery-overview-card
+name: Batterijen
+label: battery_watch       # optioneel: alle batterijsensoren met dit label
+low: 20
+warn: 40
+entities:
+  - entity: sensor.back_door_battery
+    name: Achterdeur
+    type: deur
+    icon: mdi:door

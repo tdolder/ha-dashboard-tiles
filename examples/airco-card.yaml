@@ -1,0 +1,6 @@
+type: custom:airco-card
+entity: climate.bedroom_ac
+name: Airco
+outside: sensor.bedroom_ac_outside_temperature   # optioneel
+humidity: sensor.bedroom_humidity                # optioneel
+energy: sensor.bedroom_ac_energy                 # optioneel

@@ -1,0 +1,33 @@
+type: custom:energy-flow-card
+name: Energie
+solar:
+  power: sensor.solar_power
+  strings:
+    - entity: sensor.solar_west_power
+      name: West
+    - entity: sensor.solar_east_power
+      name: Oost
+  today: sensor.solar_energy_today
+  forecast: sensor.solcast_pv_forecast_forecast_today   # optioneel
+  max: 5000
+grid:
+  power: sensor.grid_net_power          # + = afname, - = teruglevering
+  import_today: sensor.grid_import_today
+  export_today: sensor.grid_export_today
+  cost_today: sensor.grid_cost_today
+  price: sensor.electricity_price
+batteries:
+  - name: Batterij 1
+    soc: sensor.battery_1_state_of_charge
+    power: sensor.battery_1_ac_power
+    energy: sensor.battery_1_remaining_capacity
+    capacity: sensor.battery_1_total_energy
+reserve: 12
+car:
+  name: Auto
+  soc: sensor.car_battery
+  range: sensor.car_range
+  power: sensor.wallbox_charging_power
+  plug: sensor.car_charger_connection   # on / connected
+  charging: sensor.car_charging_status  # on / charging
+  tracker: device_tracker.car
