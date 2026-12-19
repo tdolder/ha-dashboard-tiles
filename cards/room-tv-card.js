@@ -1,4 +1,4 @@
-/* Tv-tegel: televisie (eventueel met Apple TV en soundbar) of een losse speaker: aan/uit, afspelen, volume, apps, radio en een uitklapbare afstandsbediening. v1.5.0 */
+/* Tv-tegel: televisie (eventueel met Apple TV en soundbar) of een losse speaker: aan/uit, afspelen, volume, apps, radio en een uitklapbare afstandsbediening. v1.5.1 */
 (() => {
   const ON = '139,92,246', OFF = '100,116,139';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -370,13 +370,15 @@ ha-card[data-tvon="1"][data-st="playing"] .wav{animation:sp-wav 1.8s ease-out in
       const t = c.tv ? h.states[c.tv] : null, ta = (t && t.attributes) || {};
       const au = c.audio ? h.states[c.audio] : null, aa = (au && au.attributes) || {}, va = c.audio ? aa : c.tv ? ta : a;
       const isOn = (x) => !!x && !['off', 'standby', 'unavailable', 'unknown'].includes(x.state);
-      const key = [o ? o.state : '-', a.supported_features, a.media_album_name, t ? t.state : '-', ta.volume_level, ta.is_volume_muted, a.media_artist, a.media_series_title, a.volume_level, a.is_volume_muted, a.source, a.media_title, a.media_channel, a.app_name, a.entity_picture, (a.source_list || []).length, this._pad, this._tvErr, au ? au.state : '-', aa.volume_level, aa.is_volume_muted, aa.media_title, aa.media_artist, aa.media_channel, aa.source, (aa.source_list || []).length].join('|');
+      const key = [o ? o.state : '-', a.supported_features, a.media_album_name, t ? t.state : '-', ta.volume_level, ta.is_volume_muted, a.media_artist, a.media_series_title, a.volume_level, a.is_volume_muted, a.source, a.media_title, a.media_channel, a.app_name, a.entity_picture, (a.source_list || []).length, this._pad, this._tvErr, au ? au.state : '-', aa.volume_level, aa.is_volume_muted, aa.media_title, aa.media_artist, aa.media_channel, aa.source, aa.media_content_id, (aa.source_list || []).length].join('|');
       if (this._built && key === this._key) return;
       this._key = key;
       if (!this._built) this._build();
       const e = this._el;
       const st = o ? o.state : 'unavailable', srcOn = isOn(o), tvOn = c.tv ? isOn(t) : srcOn, tvAny = srcOn || tvOn;
-      const music = !!au && !tvAny && ['playing', 'paused', 'buffering'].includes(au.state), on = tvAny || music;
+      // muziek op de soundbar of Sonos (radio, Spotify) telt als muziek, ook als de Apple TV nog op 'idle' staat; alleen geluid via de tv-ingang hoort bij de tv
+      const tvIn = aa.source === (c.audio_tv_source || 'TV') || /htastream|spdif/.test(String(aa.media_content_id || ''));
+      const music = !!au && ['playing', 'paused', 'buffering'].includes(au.state) && (!tvIn || !tvAny), on = tvAny || music;
       this._music = music;
       const cst = music ? au.state : st, ca = music ? aa : a;
       const mode = cst === 'playing' || cst === 'buffering' ? 'playing' : cst === 'paused' ? 'paused' : 'idle';

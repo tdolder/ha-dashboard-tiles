@@ -43,7 +43,7 @@ Wil je maar één tegel? Gebruik dan het losse bestand uit [`cards/`](cards/) op
 | **Camera** | `custom:camera-sensor-card` | Camerabeelden met de sensoren van dezelfde ruimte (deuren, beweging, trilling) en bediening van de garagedeur. Met `layout: strip` een rij camera’s. | 1.1.0 |
 | **Rookmelders** | `custom:smoke-detectors-card` | Een of meer rookmelders met batterij en stil-knop, en een melder-afbeelding die de status laat zien. | 1.0.0 |
 | **Sensoren** | `custom:sensor-overview-card` | Verzameltegel voor deur- en bewegingssensoren in groepen: wat staat er open en waar is het laatst bewogen. | 1.0.0 |
-| **Tv / speaker** | `custom:room-tv-card` | Televisie (eventueel met Apple TV en soundbar) of een losse speaker: aan/uit, afspelen, volume, apps, radio en een uitklapbare afstandsbediening. | 1.5.0 |
+| **Tv / speaker** | `custom:room-tv-card` | Televisie (eventueel met Apple TV en soundbar) of een losse speaker: aan/uit, afspelen, volume, apps, radio en een uitklapbare afstandsbediening. | 1.5.1 |
 | **Perfume Genie** | `custom:perfume-genie-card` | Rituals Perfume Genie (koperen druppelmodel) met aan/uit, geur, hoeveelheid parfum en vulling van de cartridge, gemeten of geschat uit branduren. | 1.2.0 |
 | **3D-printer** | `custom:printer-3d-card` | Voortgang, bediening, temperaturen, filament en camera van een Creality K-serie printer (ha_creality_ws), met foutomschrijving en noodstop. | 1.3.0 |
 | **Laserprinter** | `custom:laser-printer-card` | Status van een laserprinter met de tonercartridges (IPP-integratie). | 1.0.0 |
